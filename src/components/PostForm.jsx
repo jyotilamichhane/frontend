@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '../api/api.js'
+import { resolveImageUrl } from '../utils/media.js'
 
 function PostForm({ initialData, postId }) {
   const navigate = useNavigate()
@@ -106,7 +107,7 @@ function PostForm({ initialData, postId }) {
       <label>Cover Image</label>
       <input type="file" accept="image/*" onChange={handleImageChange} />
       {uploading && <p>Uploading...</p>}
-      {imageUrl && <img src={`http://localhost:5000${imageUrl}`} alt="preview" className="preview-image" />}
+      {imageUrl && <img src={resolveImageUrl(imageUrl)} alt="preview" className="preview-image" />}
 
       <button type="submit">{postId ? 'Update Post' : 'Publish Post'}</button>
     </form>

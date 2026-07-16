@@ -1,89 +1,66 @@
-import { Link } from "react-router-dom";
-import { FaLinkedin, FaYoutube, FaGithub, FaFacebook } from "react-icons/fa";
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import api from '../api/api.js'
 
 function Footer() {
+  const [settings, setSettings] = useState(null)
+  const year = new Date().getFullYear()
+
+  useEffect(() => {
+    api.get('/sitesettings').then(res => setSettings(res.data)).catch(() => {})
+  }, [])
+
+  const socialLinks = settings ? [
+    { label: 'LinkedIn', url: settings.linkedInUrl },
+    { label: 'YouTube', url: settings.youTubeUrl },
+    { label: 'GitHub', url: settings.gitHubUrl },
+    { label: 'Twitter (X)', url: settings.twitterUrl },
+    { label: 'Facebook', url: settings.facebookUrl },
+  ].filter(s => s.url) : []
+
   return (
-    <footer className="footer">
-      <div className="container">
-        <div className="footer-grid">
-          {/* Main */}
-          <div>
-            <h3>Main</h3>
-            <ul>
-              <li>
-                <Link to="/">Home</Link>
-              </li>
-              <li>
-                <Link to="/about">About</Link>
-              </li>
-              <li>
-                <Link to="/contact">Contact</Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Technologies */}
-          <div>
-            <h3>Technologies</h3>
-            <ul>
-              <li>.NET</li>
-              <li>React</li>
-              <li>SQL Server</li>
-              <li>Azure</li>
-            </ul>
-          </div>
-
-          {/* Learn */}
-          <div>
-            <h3>Learn</h3>
-            <ul>
-              <li>
-                <Link to="/blog">Blog</Link>
-              </li>
-              <li>
-                <Link to="/videos">Videos</Link>
-              </li>
-              <li>
-                <Link to="/courses">Courses</Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Social */}
-          <div>
-            <h3>Social</h3>
-            <ul>
-              <li>
-                <a href="https://linkedin.com" className="social-link">
-                  <FaLinkedin /> LinkedIn
-                </a>
-              </li>
-              <li>
-                <a href="https://youtube.com" className="social-link">
-                  <FaYoutube /> YouTube
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com" className="social-link">
-                  <FaGithub /> GitHub
-                </a>
-              </li>
-              <li>
-                <a href="https://facebook.com" className="social-link">
-                  <FaFacebook /> Facebook
-                </a>
-              </li>
-            </ul>
-          </div>
+    <footer className="site-footer">
+      <div className="site-footer-inner">
+        <div className="footer-col footer-col-about">
+          <h3 className="footer-brand">CodeWithJyoti</h3>
+          {settings?.aboutUs && <p>{settings.aboutUs}</p>}
         </div>
 
-        <div className="footer-bottom">
-          © {new Date().getFullYear()} CodeWithJyoti — Built with React, .NET,
-          SQL Server & Azure.
+        <div className="footer-col">
+          <h4>Main</h4>
+          <ul>
+            <li><Link to="/">Home</Link></li>
+            <li><Link to="/courses">Courses</Link></li>
+            <li><Link to="/videos">Videos</Link></li>
+          </ul>
         </div>
+
+        <div className="footer-col">
+          <h4>Contact</h4>
+          <ul>
+            {settings?.contactEmail && <li><a href={`mailto:${settings.contactEmail}`}>{settings.contactEmail}</a></li>}
+            {settings?.contactPhone && <li><a href={`tel:${settings.contactPhone}`}>{settings.contactPhone}</a></li>}
+            {!settings?.contactEmail && !settings?.contactPhone && <li className="muted">Add contact details in Manage → Site Settings.</li>}
+          </ul>
+        </div>
+
+        {socialLinks.length > 0 && (
+          <div className="footer-col">
+            <h4>Social</h4>
+            <ul>
+              {socialLinks.map(s => (
+                <li key={s.label}><a href={s.url} target="_blank" rel="noreferrer">{s.label}</a></li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+
+      <div className="site-footer-bottom">
+        <span>© {year} CodeWithJyoti — Built with .NET, SQL &amp; Azure</span>
       </div>
     </footer>
-  );
+  )
 }
 
-export default Footer;
+export default Footer

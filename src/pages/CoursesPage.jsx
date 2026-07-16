@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import api from '../api/api.js'
 import { useAuth } from '../context/AuthContext.jsx'
+import { resolveImageUrl } from '../utils/media.js'
 
 function CoursesPage() {
   const { isAuthenticated } = useAuth()
@@ -44,7 +45,7 @@ function CoursesPage() {
           <article key={course.id} className="post-card">
             {course.thumbnailUrl ? (
               <div className="post-card-image-link">
-                <img src={`http://localhost:5000${course.thumbnailUrl}`} alt={course.title} />
+                <img src={resolveImageUrl(course.thumbnailUrl)} alt={course.title} />
               </div>
             ) : (
               <div className="post-card-placeholder" />

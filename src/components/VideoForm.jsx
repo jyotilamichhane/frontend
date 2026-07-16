@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import api from '../api/api.js'
+import { resolveImageUrl } from '../utils/media.js'
 
 function VideoForm({ initialData, videoId }) {
   const navigate = useNavigate()
@@ -79,7 +80,7 @@ function VideoForm({ initialData, videoId }) {
       <label>Thumbnail Image (optional)</label>
       <input type="file" accept="image/*" onChange={(e) => handleFileChange(e, 'thumbnail')} />
       {uploading && <p>Uploading...</p>}
-      {thumbnailUrl && <img src={`http://localhost:5000${thumbnailUrl}`} alt="preview" className="preview-image" />}
+      {thumbnailUrl && <img src={resolveImageUrl(thumbnailUrl)} alt="preview" className="preview-image" />}
 
       <button type="submit">{videoId ? 'Update Video' : 'Publish Video'}</button>
     </form>

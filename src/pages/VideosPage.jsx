@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import api from '../api/api.js'
 import { useAuth } from '../context/AuthContext.jsx'
+import { resolveImageUrl } from '../utils/media.js'
 
 function getYouTubeEmbedUrl(url) {
   const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([\w-]{11})/)
@@ -66,7 +67,7 @@ function VideosPage() {
                     allowFullScreen
                   />
                 ) : (video.type === 1 || video.type === 'Personal') ? (
-                  <video controls src={video.url.startsWith('/') ? `http://localhost:5000${video.url}` : video.url} />
+                  <video controls src={resolveImageUrl(video.url)} />
                 ) : (
                   <a href={video.url} target="_blank" rel="noreferrer" className="post-card-placeholder" />
                 )}

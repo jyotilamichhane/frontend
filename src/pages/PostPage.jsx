@@ -1,65 +1,85 @@
-import { useEffect, useState } from 'react'
-import { useParams, useNavigate, Link } from 'react-router-dom'
-import api from '../api/api.js'
-import { useAuth } from '../context/AuthContext.jsx'
-import Sidebar from '../components/Sidebar.jsx'
+import { useEffect, useState } from "react";
+import { useParams, useNavigate, Link } from "react-router-dom";
+import api from "../api/api.js";
+import { useAuth } from "../context/AuthContext.jsx";
+import Sidebar from "../components/Sidebar.jsx";
+import { resolveImageUrl } from "../utils/media.js";
 
 function PostPage() {
-  const { id } = useParams()
-  const navigate = useNavigate()
-  const { isAuthenticated } = useAuth()
-  const [post, setPost] = useState(null)
-  const [relatedPosts, setRelatedPosts] = useState([])
-  const [commentAuthor, setCommentAuthor] = useState('')
-  const [commentContent, setCommentContent] = useState('')
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
+  const [post, setPost] = useState(null);
+  const [relatedPosts, setRelatedPosts] = useState([]);
+  const [commentAuthor, setCommentAuthor] = useState("");
+  const [commentContent, setCommentContent] = useState("");
 
   const loadPost = () => {
-    api.get(`/posts/${id}`).then(res => setPost(res.data))
-  }
-
-  useEffect(() => { loadPost() }, [id])
+    api.get(`/posts/${id}`).then((res) => setPost(res.data));
+  };
 
   useEffect(() => {
-    if (!post) return
-    const params = post.category ? { categoryId: post.category.id } : {}
-    api.get('/posts', { params }).then(res => {
-      setRelatedPosts(res.data.filter(p => String(p.id) !== String(id)).slice(0, 3))
-    })
-  }, [post, id])
+    loadPost();
+  }, [id]);
+
+  useEffect(() => {
+    if (!post) return;
+    const params = post.category ? { categoryId: post.category.id } : {};
+    api.get("/posts", { params }).then((res) => {
+      setRelatedPosts(
+        res.data.filter((p) => String(p.id) !== String(id)).slice(0, 3),
+      );
+    });
+  }, [post, id]);
 
   const handleDelete = async () => {
-    if (!window.confirm('Delete this post?')) return
-    await api.delete(`/posts/${id}`)
-    navigate('/')
-  }
+    if (!window.confirm("Delete this post?")) return;
+    await api.delete(`/posts/${id}`);
+    navigate("/");
+  };
 
   const handleAddComment = async (e) => {
-    e.preventDefault()
-    if (!commentAuthor.trim() || !commentContent.trim()) return
-    await api.post(`/posts/${id}/comments`, { authorName: commentAuthor, content: commentContent })
-    setCommentAuthor('')
-    setCommentContent('')
-    loadPost()
-  }
+    e.preventDefault();
+    if (!commentAuthor.trim() || !commentContent.trim()) return;
+    await api.post(`/posts/${id}/comments`, {
+      authorName: commentAuthor,
+      content: commentContent,
+    });
+    setCommentAuthor("");
+    setCommentContent("");
+    loadPost();
+  };
 
   const handleDeleteComment = async (commentId) => {
-    if (!window.confirm('Delete this comment?')) return
-    await api.delete(`/posts/${id}/comments/${commentId}`)
-    loadPost()
-  }
+    if (!window.confirm("Delete this comment?")) return;
+    await api.delete(`/posts/${id}/comments/${commentId}`);
+    loadPost();
+  };
 
-  if (!post) return <p className="muted">Loading…</p>
+  if (!post) return <p className="muted">Loading…</p>;
 
   return (
     <div>
       <section
         className="post-hero"
-        style={post.imageUrl ? { backgroundImage: `url(http://localhost:5000${post.imageUrl})` } : undefined}
+        style={
+          post.imageUrl
+            ? { backgroundImage: `url(${resolveImageUrl(post.imageUrl)})` }
+            : undefined
+        }
       >
         <div className="post-hero-overlay">
           <div className="post-hero-meta">
-            {post.category && <span className="tag-badge">{post.category.name}</span>}
-            <span>{new Date(post.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+            {post.category && (
+              <span className="tag-badge">{post.category.name}</span>
+            )}
+            <span>
+              {new Date(post.createdAt).toLocaleDateString(undefined, {
+                year: "numeric",
+                month: "long",
+                day: "numeric",
+              })}
+            </span>
           </div>
           <h1>{post.title}</h1>
         </div>
@@ -71,7 +91,11 @@ function PostPage() {
 
           {post.tags.length > 0 && (
             <div className="post-tags-row">
-              {post.tags.map(t => <span key={t.id} className="tag-badge tag-badge-muted">{t.name}</span>)}
+              {post.tags.map((t) => (
+                <span key={t.id} className="tag-badge tag-badge-muted">
+                  {t.name}
+                </span>
+              ))}
             </div>
           )}
 
@@ -81,23 +105,44 @@ function PostPage() {
               <button onClick={handleDelete}>Delete</button>
             </div>
           )}
-
+          <div className="post-actions">
+            <span className="related-post-date">
+              {new Date(post.createdAt).toLocaleDateString(undefined, {
+                year: "numeric",
+                month: "short",
+                day: "numeric",
+              })}
+            </span>
+          </div>
           <section className="comments">
             <h3>Comments ({post.comments.length})</h3>
-            {post.comments.map(c => (
+            {post.comments.map((c) => (
               <div key={c.id} className="comment">
                 <strong>{c.authorName}</strong>
                 <p>{c.content}</p>
                 <span>{new Date(c.createdAt).toLocaleString()}</span>
                 {isAuthenticated && (
-                  <button className="delete-btn" onClick={() => handleDeleteComment(c.id)}>Delete</button>
+                  <button
+                    className="delete-btn"
+                    onClick={() => handleDeleteComment(c.id)}
+                  >
+                    Delete
+                  </button>
                 )}
               </div>
             ))}
 
             <form onSubmit={handleAddComment} className="comment-form">
-              <input placeholder="Your name" value={commentAuthor} onChange={e => setCommentAuthor(e.target.value)} />
-              <textarea placeholder="Write a comment..." value={commentContent} onChange={e => setCommentContent(e.target.value)} />
+              <input
+                placeholder="Your name"
+                value={commentAuthor}
+                onChange={(e) => setCommentAuthor(e.target.value)}
+              />
+              <textarea
+                placeholder="Write a comment..."
+                value={commentContent}
+                onChange={(e) => setCommentContent(e.target.value)}
+              />
               <button type="submit">Post Comment</button>
             </form>
           </section>
@@ -106,16 +151,23 @@ function PostPage() {
             <section className="related-posts">
               <h3>Related Posts</h3>
               <div className="related-posts-grid">
-                {relatedPosts.map(p => (
-                  <Link to={`/posts/${p.id}`} key={p.id} className="related-post-card">
+                {relatedPosts.map((p) => (
+                  <Link
+                    to={`/posts/${p.id}`}
+                    key={p.id}
+                    className="related-post-card"
+                  >
                     {p.imageUrl ? (
-                      <img src={`http://localhost:5000${p.imageUrl}`} alt={p.title} />
+                      <img src={resolveImageUrl(p.imageUrl)} alt={p.title} />
                     ) : (
                       <div className="post-card-placeholder" />
                     )}
                     <div className="related-post-body">
                       <span className="related-post-date">
-                        {new Date(p.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                        {new Date(p.createdAt).toLocaleDateString(undefined, {
+                          month: "short",
+                          day: "numeric",
+                        })}
                       </span>
                       <h4>{p.title}</h4>
                     </div>
@@ -129,7 +181,7 @@ function PostPage() {
         <Sidebar excludePostId={id} />
       </div>
     </div>
-  )
+  );
 }
 
-export default PostPage
+export default PostPage;

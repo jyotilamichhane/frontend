@@ -2,6 +2,7 @@ import { Routes, Route } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext.jsx";
 import RequireAuth from "./components/RequireAuth.jsx";
 import Navbar from "./components/Navbar.jsx";
+import Footer from "./components/Footer.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import PostPage from "./pages/PostPage.jsx";
 import CreatePostPage from "./pages/CreatePostPage.jsx";
@@ -14,16 +15,16 @@ import EditCoursePage from "./pages/EditCoursePage.jsx";
 import VideosPage from "./pages/VideosPage.jsx";
 import CreateVideoPage from "./pages/CreateVideoPage.jsx";
 import EditVideoPage from "./pages/EditVideoPage.jsx";
-import Footer from "./components/Footer.jsx";
 
 function App() {
   return (
     <AuthProvider>
-      <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100">
+      <div className="app">
         <Navbar />
         <main className="container">
           <Routes>
             <Route path="/" element={<HomePage />} />
+            //
             <Route path="/posts/:id" element={<PostPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route
@@ -50,7 +51,6 @@ function App() {
                 </RequireAuth>
               }
             />
-
             <Route path="/courses" element={<CoursesPage />} />
             <Route
               path="/courses/create"
@@ -68,7 +68,6 @@ function App() {
                 </RequireAuth>
               }
             />
-
             <Route path="/videos" element={<VideosPage />} />
             <Route
               path="/videos/create"
