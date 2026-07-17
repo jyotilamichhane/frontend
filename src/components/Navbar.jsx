@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
+import Logo from './Logo.jsx'
 
 function Navbar() {
   const { isAuthenticated, logout } = useAuth()
@@ -12,7 +13,7 @@ function Navbar() {
 
   return (
     <header className="navbar">
-      <Link to="/" className="logo">CodeWithJyoti</Link>
+      <Link to="/" className="logo"><Logo /></Link>
       <nav className="nav-links">
         <Link to="/">Blog</Link>
         <Link to="/courses">Courses</Link>

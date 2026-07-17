@@ -63,7 +63,7 @@ function PostForm({ initialData, postId }) {
         navigate(`/posts/${postId}`)
       } else {
         const res = await api.post('/posts', payload)
-        navigate(`/posts/${res.data.id}`)
+        navigate(`/posts/${res.data.slug || res.data.id}`)
       }
     } catch (err) {
       setError('Failed to save post.')

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import api from '../api/api.js'
+import Logo from './Logo.jsx'
 
 function Footer() {
   const [settings, setSettings] = useState(null)
@@ -22,7 +23,7 @@ function Footer() {
     <footer className="site-footer">
       <div className="site-footer-inner">
         <div className="footer-col footer-col-about">
-          <h3 className="footer-brand">CodeWithJyoti</h3>
+          <div className="footer-brand"><Logo variant="light" size={30} /></div>
           {settings?.aboutUs && <p>{settings.aboutUs}</p>}
         </div>
 

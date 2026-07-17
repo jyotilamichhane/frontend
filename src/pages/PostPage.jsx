@@ -4,6 +4,7 @@ import api from "../api/api.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import Sidebar from "../components/Sidebar.jsx";
 import { resolveImageUrl } from "../utils/media.js";
+import { postUrl } from "../utils/postUrl.js";
 
 function PostPage() {
   const { id } = useParams();
@@ -27,21 +28,21 @@ function PostPage() {
     const params = post.category ? { categoryId: post.category.id } : {};
     api.get("/posts", { params }).then((res) => {
       setRelatedPosts(
-        res.data.filter((p) => String(p.id) !== String(id)).slice(0, 3),
+        res.data.filter((p) => String(p.id) !== String(post.id)).slice(0, 3),
       );
     });
   }, [post, id]);
 
   const handleDelete = async () => {
     if (!window.confirm("Delete this post?")) return;
-    await api.delete(`/posts/${id}`);
+    await api.delete(`/posts/${post.id}`);
     navigate("/");
   };
 
   const handleAddComment = async (e) => {
     e.preventDefault();
     if (!commentAuthor.trim() || !commentContent.trim()) return;
-    await api.post(`/posts/${id}/comments`, {
+    await api.post(`/posts/${post.id}/comments`, {
       authorName: commentAuthor,
       content: commentContent,
     });
@@ -52,7 +53,7 @@ function PostPage() {
 
   const handleDeleteComment = async (commentId) => {
     if (!window.confirm("Delete this comment?")) return;
-    await api.delete(`/posts/${id}/comments/${commentId}`);
+    await api.delete(`/posts/${post.id}/comments/${commentId}`);
     loadPost();
   };
 
@@ -153,7 +154,7 @@ function PostPage() {
               <div className="related-posts-grid">
                 {relatedPosts.map((p) => (
                   <Link
-                    to={`/posts/${p.id}`}
+                    to={postUrl(p)}
                     key={p.id}
                     className="related-post-card"
                   >
@@ -178,7 +179,7 @@ function PostPage() {
           )}
         </article>
 
-        <Sidebar excludePostId={id} />
+        <Sidebar excludePostId={post.id} />
       </div>
     </div>
   );

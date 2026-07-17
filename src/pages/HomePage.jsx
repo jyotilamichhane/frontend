@@ -5,6 +5,7 @@ import HeroSlider from '../components/HeroSlider.jsx'
 import Sidebar from '../components/Sidebar.jsx'
 import { resolveImageUrl } from '../utils/media.js'
 import { getCategoryColor } from '../utils/categoryColors.js'
+import { postUrl } from '../utils/postUrl.js'
 
 const TABS = ['Latest', 'Popular', 'Trending']
 
@@ -40,7 +41,7 @@ function TrendingWidget({ posts }) {
       </div>
       <div className="trending-list">
         {list.map(post => (
-          <Link to={`/posts/${post.id}`} key={post.id} className="trending-item">
+          <Link to={postUrl(post)} key={post.id} className="trending-item">
             {post.imageUrl ? (
               <img src={resolveImageUrl(post.imageUrl)} alt={post.title} />
             ) : (
@@ -115,7 +116,17 @@ function HomePage() {
         </div>
       )}
 
-      {loading && <p className="muted">Loading posts…</p>}
+      {loading && (
+        <div className="post-grid" style={{ marginBottom: '2rem' }}>
+          {[1, 2, 3].map(i => (
+            <div key={i} className="skeleton-card">
+              <div className="skeleton-image" />
+              <div className="skeleton-line" style={{ width: '85%' }} />
+              <div className="skeleton-line" />
+            </div>
+          ))}
+        </div>
+      )}
 
       {!loading && posts.length === 0 && (
         <div className="empty-state">
@@ -129,7 +140,7 @@ function HomePage() {
             const catColor = post.category ? getCategoryColor(post.category.name) : null
             return (
               <article key={post.id} className="post-card">
-                <Link to={`/posts/${post.id}`} className="post-card-image-link">
+                <Link to={postUrl(post)} className="post-card-image-link">
                   {post.imageUrl ? (
                     <img src={resolveImageUrl(post.imageUrl)} alt={post.title} />
                   ) : (
@@ -152,7 +163,7 @@ function HomePage() {
                       )
                     })}
                   </div>
-                  <h2><Link to={`/posts/${post.id}`}>{post.title}</Link></h2>
+                  <h2><Link to={postUrl(post)}>{post.title}</Link></h2>
                   <div className="meta">
                     <span>{new Date(post.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}</span>
                     <span>·</span>
